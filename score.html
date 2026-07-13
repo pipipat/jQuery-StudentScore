@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+  <head>
+    <title>JQuery Assignment 1</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="data.js"></script>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 20px;
+      }
+
+      table {
+        border-collapse: collapse;
+        border: 2px solid black;
+        width: 70%;
+      }
+
+      table tr th,
+      table tr td {
+        border: 1px solid black;
+        padding: 8px 10px;
+        text-align: left;
+      }
+
+      table tr th:nth-child(3),
+      table tr th:nth-child(4),
+      table tr th:nth-child(5),
+      table tr th:nth-child(6),
+      table tr td:nth-child(3),
+      table tr td:nth-child(4),
+      table tr td:nth-child(5),
+      table tr td:nth-child(6) {
+        text-align: center;
+      }
+
+      .score-input {
+        width: 80%;
+        padding: 4px;
+        box-sizing: border-box;
+      }
+
+      .editable {
+        cursor: pointer;
+        background-color: #fcfcfc;
+      }
+      .editable:hover {
+        background-color: #f0f0f0;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 10%">ID</th>
+            <th style="width: 35%">Name</th>
+            <th style="width: 15%">Midterm</th>
+            <th style="width: 15%">Final</th>
+            <th style="width: 15%">Total</th>
+            <th style="width: 10%">Grade</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+    <script>
+      $(document).ready(function () {
+        function calculateGrade(total) {
+          if (total >= 80 && total <= 100) return "A";
+          if (total >= 70 && total <= 79) return "B";
+          if (total >= 60 && total <= 69) return "C";
+          if (total >= 50 && total <= 59) return "D";
+          if (total >= 0 && total <= 49) return "F";
+          return "";
+        }
+
+        function renderTable() {
+          $("#table-body").empty(); 
+
+          for (let i = 0; i < students.length; i++) {
+            const stu = students[i];
+            const total = stu.midterm + stu.final; 
+            const grade = calculateGrade(total);   
+            const rowHtml = `
+              <tr data-index="${i}">
+                <td>${stu.id}</td>
+                <td>${stu.name}</td>
+                <td class="editable" data-field="midterm">${stu.midterm}</td>
+                <td class="editable" data-field="final">${stu.final}</td>
+                <td class="total-col">${total > 0 ? total : ''}</td>
+                <td class="grade-col">${grade}</td>
+              </tr>
+            `;
+            $("#table-body").append(rowHtml);
+          }
+        }
+
+        renderTable();
+        $("#table-body").on("click", ".editable", function () {
+          if ($(this).find("input").length > 0) return;
+
+          const currentScore = $(this).text().trim(); 
+          const inputHtml = `<input type="number" class="score-input" value="${currentScore}" />`;
+          $(this).html(inputHtml);
+          const $input = $(this).find("input");
+          $input.focus();
+          $input.on("keydown", function (e) {
+            e.stopPropagation(); 
+            if (e.key === "Enter" || e.which === 13) {
+              const newScoreStr = $(this).val().trim();
+              const newScore = Number(newScoreStr);
+              if (newScoreStr !== "" && !isNaN(newScore) && newScore >= 0 && newScore <= 50) {
+                const rowIndex = $(this).closest("tr").data("index");
+                const field = $(this).closest("td").data("field");
+                students[rowIndex][field] = newScore;
+                renderTable();
+              } else {
+                alert("Please enter a valid score between 0 and 50.");
+                $(this).closest("td").text(currentScore);
+              }
+            } 
+            
+            else if (e.key === "Escape" || e.which === 27) {
+              $(this).closest("td").text(currentScore);
+            }
+          });
+
+          $input.on("blur", function () {
+            $(this).closest("td").text(currentScore);
+          });
+        });
+
+      });
+    </script>
+  </body>
+</html>
